@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { loginWithPassword } from "@/app/actions";
 import { getSession } from "@/lib/session";
 
 const ERRORS: Record<string, string> = {
   google: "No se pudo completar el acceso con Google.",
   config: "Google todavía no está conectado.",
   estado: "La verificación de Google expiró. Intenta otra vez.",
+  clave: "Usuario o contraseña incorrectos.",
+  pam: "En este servidor falta python3-pam.",
 };
 
 function first(value: string | string[] | undefined) {
@@ -51,8 +54,22 @@ async function LoginBody({ error }: { error?: string }) {
         </p>
       ) : null}
 
-      <div className="mt-6">
-        <a href="/api/auth/google" className="btn btn-primary">
+      <form action={loginWithPassword} className="mt-6 flex w-full flex-col gap-4 text-left">
+        <label className="field">
+          <span>Usuario</span>
+          <input name="username" autoComplete="username" required />
+        </label>
+        <label className="field">
+          <span>Contraseña</span>
+          <input name="password" type="password" autoComplete="current-password" required />
+        </label>
+        <button type="submit" className="btn btn-primary">
+          Entrar
+        </button>
+      </form>
+
+      <div className="mt-4">
+        <a href="/api/auth/google" className="btn">
           Continuar con Google
         </a>
       </div>

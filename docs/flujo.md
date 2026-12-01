@@ -2,7 +2,7 @@
 
 Núcleo no revisa el código. Al pulsar **Correr**, el servidor donde está la página ejecuta el programa y guarda el resultado en PostgreSQL.
 
-1. La persona entra con Google. La cookie `nucleo_session` identifica la sesión.
+1. La persona entra con Google o con un usuario de Linux de esta máquina. En el segundo caso, `scripts/check-login.py` le pregunta a PAM si el nombre y la contraseña coinciden. La cookie `nucleo_session` identifica la sesión. La contraseña no se guarda en PostgreSQL.
 2. En **Enviar** elige Python, Java, C o C++ y pega el código o carga un archivo.
 3. El nombre no se escribe. Si carga un archivo, se usa ese nombre. Si pega código, queda `main-20261111-194032.py` (o `.c`, `.cpp`), con la fecha y hora de la Ciudad de México. En Java, si hay `public class Hola`, el archivo es `Hola.java`.
 4. `submitCode` llama a `executeJob` en el mismo proceso de la web. El texto se escribe en una carpeta temporal, se lanza el comando y esa carpeta se borra.

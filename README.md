@@ -18,7 +18,7 @@ npm run dev
 
 `node scripts/init-db.js` crea la base `nucleo` si no existe y las tablas `users` y `submissions`. Se puede volver a correr sin borrar datos. También sirve `npm run db:init`.
 
-Abre http://localhost:3000. La entrada es solo con Google.
+Abre http://localhost:3000. Se puede entrar con Google o con un usuario de Linux de esta máquina.
 
 ## Google
 
@@ -29,6 +29,17 @@ http://localhost:3000/api/auth/google/callback
 ```
 
 En la VPS, cambia el host por el nombre con el que se abre la app. La base no usa esa URL.
+
+## Usuario del servidor
+
+La otra entrada compara el formulario con una cuenta de Linux, no con una clave guardada en PostgreSQL. La cuenta se crea en la VPS:
+
+```bash
+sudo adduser ana
+sudo apt install -y python3-pam
+```
+
+Al entrar, la página corre `python3 scripts/check-login.py`. Ese script le pregunta a PAM, lo mismo que usan `login` y `su`. Si la clave no coincide, no entra.
 
 ## VPS
 

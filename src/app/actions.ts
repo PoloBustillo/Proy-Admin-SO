@@ -3,7 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { deleteOwned, insertSubmission } from "@/lib/db";
+import { deleteOwned, insertSubmission, upsertUser } from "@/lib/db";
+import { checkLinuxUser } from "@/lib/linux-auth";
 import { filenameFor } from "@/lib/filenames";
 import { executeJob } from "@/lib/runner";
 import { getSession } from "@/lib/session";
@@ -12,6 +13,23 @@ import { isJobId, isLanguage, type Submission } from "@/lib/types";
 export type ActionError = { error: string } | null;
 
 const MAX_SOURCE = 200_000;
+
+/** Entra si el usuario y la contraseña son de una cuenta de Linux en este servidor. */
+export async function loginWithPassword(formData: FormData) {
+  const username = String(formData.get("username") || "").trim();
+  const password = String(formData.get("password") || "");
+  const result = await checkLinuxUser(username, password);
+  if (result === "unavailable") redirect("/login?error=pam");
+  if (result !== "ok") redirect("/login?error=clave");
+
+  const session = await getSession();
+  session.userId = `local:${username}`;
+  session.email = username;
+  session.name = username;
+  await session.save();
+  await upsertUser(session.userId, username, username);
+  redirect("/dashboard");
+}
 
 /** Cierra la cookie y vuelve al inicio. */
 export async function logout() {
