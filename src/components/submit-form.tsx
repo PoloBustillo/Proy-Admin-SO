@@ -68,7 +68,7 @@ export function SubmitForm() {
             value={source}
             spellCheck={false}
             maxLength={200000}
-            placeholder="Pega el código. No se revisa la sintaxis."
+            placeholder="Pega el código."
             onChange={(event) => setSource(event.target.value)}
           />
         </label>
