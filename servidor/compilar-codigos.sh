@@ -1,80 +1,66 @@
 #!/bin/bash
-# Recorre /home/*/codigos.
-# Si el fuente es nuevo, lo compila, escribe nombre.res.log y avisa por correo local.
-
-timeout_sec=8
-shopt -s nullglob
+# Cada minuto el cron corre este archivo.
+# Entra a /home/cada-usuario/codigos.
+# Si hay un programa nuevo, lo corre y deja al lado un .res.log.
+# Después le manda un correo a ese usuario.
 
 for home in /home/*; do
-  [ -d "$home" ] || continue
-  user=$(basename "$home")
-  id "$user" >/dev/null 2>&1 || continue
-  dir="$home/codigos"
-  [ -d "$dir" ] || continue
+  usuario=$(basename "$home")
+  carpeta="$home/codigos"
 
-  for src in "$dir"/*.c "$dir"/*.cpp "$dir"/*.py "$dir"/*.java; do
-    [ -f "$src" ] || continue
-    log="$src.res.log"
-    if [ -f "$log" ] && [ ! "$src" -nt "$log" ]; then
+  # Las cuentas de verdad tienen carpeta codigos. El resto se salta.
+  if [ ! -d "$carpeta" ]; then
+    continue
+  fi
+
+  for archivo in "$carpeta"/*.c "$carpeta"/*.cpp "$carpeta"/*.py "$carpeta"/*.java; do
+    # Si no hay archivos de ese tipo, el nombre queda literal y no existe.
+    if [ ! -f "$archivo" ]; then
       continue
     fi
 
-    name=$(basename "$src")
-    tmp=$(mktemp -d)
-    cp "$src" "$tmp/$name"
-    out="$tmp/salida.txt"
-    : >"$out"
-    code=0
-    ran=0
+    nombre=$(basename "$archivo")
+    log="$archivo.res.log"
 
-    case "$name" in
-      *.c)
-        if timeout "$timeout_sec" cc -o "$tmp/program" "$tmp/$name" >"$out" 2>&1; then
-          ran=1
-        else
-          code=$?
-        fi
-        ;;
-      *.cpp)
-        if timeout "$timeout_sec" c++ -o "$tmp/program" "$tmp/$name" >"$out" 2>&1; then
-          ran=1
-        else
-          code=$?
-        fi
-        ;;
-      *.py)
-        timeout "$timeout_sec" python3 "$tmp/$name" >"$out" 2>&1
-        code=$?
-        ;;
-      *.java)
-        class="${name%.java}"
-        if timeout "$timeout_sec" javac -encoding UTF-8 -d "$tmp" "$tmp/$name" >"$out" 2>&1; then
-          ran=1
-        else
-          code=$?
-        fi
-        ;;
-    esac
-
-    if [ "$ran" = 1 ]; then
-      if [[ "$name" == *.java ]]; then
-        timeout "$timeout_sec" java -cp "$tmp" "$class" >>"$out" 2>&1
-      else
-        timeout "$timeout_sec" "$tmp/program" >>"$out" 2>&1
-      fi
-      code=$?
+    # Si el log ya existe y el programa no cambió, no se vuelve a correr.
+    if [ -f "$log" ] && [ ! "$archivo" -nt "$log" ]; then
+      continue
     fi
 
-    {
-      echo "archivo: $name"
-      echo "codigo de salida: $code"
-      echo
-      cat "$out"
-    } >"$log"
-    chown "$user:$user" "$log"
+    # Se copia a una carpeta temporal para no dejar el binario en codigos.
+    tmp=$(mktemp -d)
+    cp "$archivo" "$tmp/$nombre"
+    salida="$tmp/salida.txt"
+
+    if [[ "$nombre" == *.c ]]; then
+      timeout 8 cc -o "$tmp/program" "$tmp/$nombre" >"$salida" 2>&1
+      if [ $? -eq 0 ]; then
+        timeout 8 "$tmp/program" >>"$salida" 2>&1
+      fi
+    elif [[ "$nombre" == *.cpp ]]; then
+      timeout 8 c++ -o "$tmp/program" "$tmp/$nombre" >"$salida" 2>&1
+      if [ $? -eq 0 ]; then
+        timeout 8 "$tmp/program" >>"$salida" 2>&1
+      fi
+    elif [[ "$nombre" == *.py ]]; then
+      timeout 8 python3 "$tmp/$nombre" >"$salida" 2>&1
+    else
+      clase="${nombre%.java}"
+      timeout 8 javac -encoding UTF-8 -d "$tmp" "$tmp/$nombre" >"$salida" 2>&1
+      if [ $? -eq 0 ]; then
+        timeout 8 java -cp "$tmp" "$clase" >>"$salida" 2>&1
+      fi
+    fi
+    codigo=$?
+
+    echo "archivo: $nombre" >"$log"
+    echo "codigo de salida: $codigo" >>"$log"
+    echo >>"$log"
+    cat "$salida" >>"$log"
+    chown "$usuario:$usuario" "$log"
     rm -rf "$tmp"
 
-    echo "El resultado de $name está en codigos/$name.res.log" \
-      | mail -s "Codigos listos: $name" "$user" || true
+    echo "El resultado de $nombre está en codigos/$nombre.res.log" \
+      | mail -s "Codigos listos: $nombre" "$usuario"
   done
 done
