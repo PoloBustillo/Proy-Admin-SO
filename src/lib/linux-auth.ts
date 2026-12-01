@@ -11,8 +11,9 @@ export function checkLinuxUser(username: string, password: string): Promise<Linu
 
   const script = path.join(process.cwd(), "scripts", "check-login.py");
   return new Promise((resolve) => {
-    const child = spawn("python3", [script, username], {
+    const child = spawn("/usr/bin/python3", [script, username], {
       stdio: ["pipe", "ignore", "pipe"],
+      env: { PATH: "/usr/bin:/bin", HOME: process.env.HOME || "/tmp" },
     });
     let stderr = "";
     child.stderr?.on("data", (chunk: Buffer) => {
@@ -24,7 +25,7 @@ export function checkLinuxUser(username: string, password: string): Promise<Linu
     child.on("error", () => resolve("unavailable"));
     child.on("close", (code) => {
       if (code === 0) resolve("ok");
-      else if (code === 2 || stderr.includes("python3-pam")) resolve("unavailable");
+      else if (stderr.includes("falta python3-pam")) resolve("unavailable");
       else resolve("denied");
     });
     child.stdin?.write(password);
