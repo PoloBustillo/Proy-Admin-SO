@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { loginWithPassword } from "@/app/actions";
+import { LoginButton } from "@/components/login-button";
 import { getSession } from "@/lib/session";
 
 const ERRORS: Record<string, string> = {
@@ -64,9 +65,7 @@ async function LoginBody({ error }: { error?: string }) {
           <span>Contraseña</span>
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
-        <button type="submit" className="btn btn-primary">
-          Entrar
-        </button>
+        <LoginButton />
       </form>
 
       <div className="mt-4">
