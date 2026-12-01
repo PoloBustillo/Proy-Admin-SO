@@ -38,7 +38,7 @@ La otra entrada compara el formulario con una cuenta de Linux, no con una clave 
 sudo adduser ana
 sudo apt install -y python3-pam
 sudo tee /etc/sudoers.d/nucleo <<'EOF'
-polo ALL=(root) NOPASSWD: /usr/bin/python3 /opt/proyectoSO/Proy-Admin-SO/scripts/check-login.py
+polo ALL=(root) NOPASSWD: /usr/bin/python3 /opt/proyectoSO/Proy-Admin-SO/scripts/check-login.py *
 EOF
 sudo chmod 440 /etc/sudoers.d/nucleo
 ```
