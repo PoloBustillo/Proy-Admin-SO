@@ -61,6 +61,42 @@ Hacen falta los compiladores en ese servidor:
 sudo apt install -y python3 build-essential g++ default-jdk-headless
 ```
 
+## Conexión remota
+
+Esto no pasa por la página. La persona entra por SSH y deja los fuentes en `codigos`.
+
+Una sola vez, para que cada usuario nuevo nazca con esa carpeta:
+
+```bash
+sudo mkdir -p /etc/skel/codigos
+```
+
+Después, `sudo adduser ana` crea `/home/ana/codigos`. Si la cuenta ya existía:
+
+```bash
+sudo mkdir -p /home/ana/codigos
+sudo chown ana:ana /home/ana/codigos
+```
+
+`vsftpd` ya está en la VPS y escucha solo en `127.0.0.1:21`. Usa los mismos usuarios de Linux. Desde fuera, el puerto 21 no está abierto. Se puede subir el archivo por SSH:
+
+```bash
+scp holamundo.c ana@servidor:codigos/
+```
+
+El cron de root, cada minuto, corre [servidor/compilar-codigos.sh](servidor/compilar-codigos.sh). Si `holamundo.c` es más nuevo que su log, escribe `holamundo.c.res.log` al lado y manda un correo al buzón local de ese usuario. Si el archivo no cambió, no vuelve a compilar ni a escribir.
+
+```bash
+sudo apt install -y mailutils
+sudo tee /etc/cron.d/codigos <<'EOF'
+* * * * * root /opt/proyectoSO/Proy-Admin-SO/servidor/compilar-codigos.sh
+EOF
+sudo chmod 644 /etc/cron.d/codigos
+sudo chmod +x /opt/proyectoSO/Proy-Admin-SO/servidor/compilar-codigos.sh
+```
+
+La persona lee el aviso por SSH con `mail`. El mensaje queda en `/var/mail/ana`.
+
 ## Límites
 
 - 200 KB de código.
