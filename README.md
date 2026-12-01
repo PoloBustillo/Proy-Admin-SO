@@ -37,9 +37,13 @@ La otra entrada compara el formulario con una cuenta de Linux, no con una clave 
 ```bash
 sudo adduser ana
 sudo apt install -y python3-pam
+sudo tee /etc/sudoers.d/nucleo <<'EOF'
+polo ALL=(root) NOPASSWD: /usr/bin/python3 /opt/proyectoSO/Proy-Admin-SO/scripts/check-login.py
+EOF
+sudo chmod 440 /etc/sudoers.d/nucleo
 ```
 
-Al entrar, la página corre `python3 scripts/check-login.py`. Ese script le pregunta a PAM, lo mismo que usan `login` y `su`. Si la clave no coincide, no entra.
+La página corre como `polo`. Solo root puede revisar la clave de otra cuenta, así que sudo permite únicamente ese script. Al entrar, Núcleo ejecuta `sudo -n /usr/bin/python3 scripts/check-login.py`. Si la clave no coincide, no entra. En la Mac se usa la cuenta local del equipo.
 
 ## VPS
 

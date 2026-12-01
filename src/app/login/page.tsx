@@ -8,7 +8,8 @@ const ERRORS: Record<string, string> = {
   config: "Google todavía no está conectado.",
   estado: "La verificación de Google expiró. Intenta otra vez.",
   clave: "Usuario o contraseña incorrectos.",
-  pam: "En este servidor falta python3-pam.",
+  pam: "Python no pudo cargar pam. Revisa que exista scripts/check-login.py y el paquete python3-pam.",
+  sudo: "Falta permiso para comprobar cuentas. Hay que permitir ese script en sudoers.",
 };
 
 function first(value: string | string[] | undefined) {

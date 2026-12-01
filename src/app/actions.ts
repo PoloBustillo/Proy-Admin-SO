@@ -20,6 +20,7 @@ export async function loginWithPassword(formData: FormData) {
   const password = String(formData.get("password") || "");
   const result = await checkLinuxUser(username, password);
   if (result === "unavailable") redirect("/login?error=pam");
+  if (result === "sudo") redirect("/login?error=sudo");
   if (result !== "ok") redirect("/login?error=clave");
 
   const session = await getSession();
