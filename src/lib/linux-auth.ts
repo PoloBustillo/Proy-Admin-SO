@@ -12,8 +12,12 @@ export function checkLinuxUser(username: string, password: string): Promise<Linu
   const script = path.join(process.cwd(), "scripts", "check-login.py");
   return new Promise((resolve) => {
     const child = spawn("/usr/bin/python3", [script, username], {
-      stdio: ["pipe", "ignore", "pipe"],
-      env: { PATH: "/usr/bin:/bin", HOME: process.env.HOME || "/tmp" },
+      stdio: ["pipe", "pipe", "pipe"],
+      env: {
+        PATH: "/usr/bin:/bin",
+        HOME: process.env.HOME || "/tmp",
+        NODE_ENV: "production",
+      },
     });
     let stderr = "";
     child.stderr?.on("data", (chunk: Buffer) => {
